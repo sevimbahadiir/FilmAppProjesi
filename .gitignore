@@ -1,0 +1,12 @@
+# Python'un geçici dosyaları
+__pycache__/
+*.pyc
+
+# SQLite Veritabanı dosyaları
+# (Bunların GitHub'a gitmesini istemeyiz, 
+#  çünkü bunlar kod değil, veridir)
+*.db
+*.db-journal
+
+# VS Code gibi editörlerin ayar dosyaları
+.vscode/

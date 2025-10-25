@@ -1,0 +1,38 @@
+# 1. BÖLÜM: DEPLOYMENT (Container'ı Çalıştır)
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: movie-service-deployment # Deployment'ın adı
+spec:
+  replicas: 1 # Bu imajdan 1 kopya çalışsın
+  selector:
+    matchLabels:
+      app: movie-service # Hangi pod'ları yöneteceğini belirten etiket
+  template:
+    metadata:
+      labels:
+        app: movie-service # Oluşturulacak pod'a bu etiketi ver
+    spec:
+      containers:
+      - name: movie-service-container
+        image: film-app/movie-service:v1 # 2. Adım'da oluşturduğumuz imajın adı
+        
+        # imagePullPolicy: Never -> ÖNEMLİ: Bu, imajı Docker Hub'dan çekmeye çalışma,
+        # lokal (Docker Desktop) imajlarımı kullan demektir.
+        imagePullPolicy: Never 
+        
+        ports:
+        - containerPort: 5001 # Uygulamamız 5001 portunda çalışıyor
+---
+# 2. BÖLÜM: SERVICE (Container'a İsim Ver)
+apiVersion: v1
+kind: Service
+metadata:
+  name: movie-service # Bu servisin Kubernetes içindeki adı (DNS adı)
+spec:
+  selector:
+    app: movie-service # Hangi etiketli pod'lara bağlanacak? (Yukarıdaki Deployment'a)
+  ports:
+    - protocol: TCP
+      port: 5001 # Servisin dinleyeceği port
+      targetPort: 5001 # Pod'un hangi portuna yönlendireceği (containerPort)

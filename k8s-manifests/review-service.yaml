@@ -1,0 +1,48 @@
+# 1. BÖLÜM: DEPLOYMENT (Container'ı Çalıştır)
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: review-service-deployment
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: review-service
+  template:
+    metadata:
+      labels:
+        app: review-service
+    spec:
+      containers:
+      - name: review-service-container
+        image: film-app/review-service:v1 # 2. Adım'da oluşturduğumuz imaj
+        imagePullPolicy: Never # Lokal imajı kullan
+        ports:
+        - containerPort: 5002 # Uygulamamız 5002 portunda çalışıyor
+        
+        # --- MİKROSERVİS İLETİŞİMİ (ÇOK ÖNEMLİ) ---
+        # Python kodumuzdaki (app.py) os.environ.get("MOVIE_SERVICE_URL") 
+        # değişkenine burada değer atıyoruz.
+        env:
+        - name: "MOVIE_SERVICE_URL"
+          # Değer olarak diğer servisin adını ve portunu veriyoruz.
+          # Kubernetes DNS sayesinde "movie-service" adını IP adresine çevirecek.
+          value: "http://movie-service:5001" 
+
+---
+# 2. BÖLÜM: SERVICE (Container'a İsim Ver)
+apiVersion: v1
+kind: Service
+metadata:
+  name: review-service
+spec:
+  selector:
+    app: review-service # review-service etiketli pod'lara bağlan
+  ports:
+    - protocol: TCP
+      port: 5002
+      targetPort: 5002
+      
+  # Bu servisi dışarıya açmak için NodePort tipi kullanabiliriz
+  # type: NodePort 
+  # Şimdilik ClusterIP (varsayılan) olarak kalsın.
